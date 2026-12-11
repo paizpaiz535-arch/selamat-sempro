@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Seminar Proposal! 🎓</title>
+    <!-- Memuat Tailwind CSS untuk styling modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts: Playfair Display untuk judul elegan & Plus Jakarta Sans untuk teks bersih -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Memuat Font Awesome untuk ikon-ikon UI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Memuat Canvas Confetti untuk efek perayaan meriah -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.4s ease-out forwards',
+                        'pulse-soft': 'pulseSoft 2.4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.04)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Latar belakang gradasi lembut bernuansa akademik & hangat */
+        body {
+            background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 38%, #fef3c7 72%, #fdf2f8 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Efek Kaca (Glassmorphism) */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.76);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.14), 0 10px 20px -10px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Animasi Balon Terbang ke Atas */
+        .balloon-container {
+            position: fixed;
+            bottom: -150px;
+            z-index: 0;
+            pointer-events: none;
+            animation: riseUp linear infinite;
+        }
+
+        @keyframes riseUp {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.85;
+            }
+            50% {
+                transform: translateY(-55vh) translateX(20px) rotate(5deg);
+            }
+            90% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translateY(-120vh) translateX(-20px) rotate(-5deg);
+                opacity: 0;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.45);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(79, 70, 229, 0.75);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900 relative flex flex-col">
+
+    <!-- Container Balon Melayang di Latar Belakang -->
+    <div id="balloons-wrapper" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Navigasi / Kontrol Mengambang di Bagian Atas -->
+    <header class="sticky top-0 z-40 px-4 py-3 sm:px-8">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3 glass-card rounded-full px-5 py-2.5">
+            <div class="flex items-center gap-2.5">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-600 to-amber-400 text-white shadow-md">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </span>
+                <span class="font-serif font-bold text-lg tracking-tight bg-gradient-to-r from-indigo-700 to-purple-600 bg-clip-text text-transparent">
+                    Milestone Sempro
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Tombol Putar / Hentikan Musik (Web Audio API) -->
+                <button id="music-toggle-btn" onclick="toggleMusic()" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 hover:bg-white text-indigo-700 font-semibold text-sm shadow-sm border border-indigo-100 transition-all active:scale-95">
+                    <i id="music-icon" class="fa-solid fa-volume-xmark"></i>
+                    <span id="music-text" class="hidden sm:inline">Putar Musik</span>
+                </button>
+
+                <!-- Tombol Edit Nama & Pesan -->
+                <button onclick="openEditModal()" class="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/25 transition-all active:scale-95">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Edit Ucapan</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="relative z-10 flex-1 flex items-center justify-center max-w-3xl w-full mx-auto px-4 py-6 sm:px-6">
+
+        <!-- Kartu Ucapan Utama (Glassmorphism) -->
+        <section class="glass-card w-full rounded-3xl p-6 sm:p-10 md:p-12 text-center relative overflow-hidden transition-all">
+            <!-- Dekorasi Kilau Sudut -->
+            <div class="absolute -top-16 -right-16 w-48 h-48 bg-indigo-300/30 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-amber-300/30 rounded-full blur-2xl pointer-events-none"></div>
+
+            <!-- Lencana Sempro -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-100 to-amber-100 border border-indigo-200/70 text-indigo-800 font-semibold text-xs sm:text-sm mb-5 shadow-sm">
+                <i class="fa-solid fa-award text-amber-500"></i>
+                <span id="display-badge">Seminar Proposal • Satu Langkah Makin Dekat Wisuda</span>
+                <i class="fa-solid fa-sparkles text-indigo-500"></i>
+            </div>
+
+            <!-- Judul Utama -->
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 mb-3 leading-tight">
+                Selamat Sempro, <br class="sm:hidden">
+                <span id="display-name" class="bg-gradient-to-r from-indigo-700 via-violet-600 to-amber-500 bg-clip-text text-transparent">
+                    Mbak Dwi!
+                </span>
+            </h1>
+
+            <!-- Subjudul Hangat -->
+            <p class="text-sm sm:text-base font-medium text-indigo-700/90 uppercase tracking-widest mb-6">
+                Keren Banget Sudah Melewati Tahap Penting Ini
+            </p>
+
+            <!-- Isi Pesan Ucapan -->
+            <div class="max-w-2xl mx-auto bg-white/60 rounded-2xl p-5 sm:p-7 border border-white/80 shadow-inner mb-8">
+                <p id="display-message" class="text-slate-700 text-base sm:text-lg leading-relaxed whitespace-pre-line font-normal">
+                    Selamat ya, Mbak Dwi, atas seminar proposalnya! Semua usaha, begadang, revisi, dan ketekunan selama menyusun proposal akhirnya terbayar dengan langkah besar hari ini.
+
+                    Semoga proses penelitian dan penyusunan skripsinya dilancarkan tanpa hambatan, selalu diberi kesehatan dan semangat, sampai akhirnya tiba di hari wisuda dengan bangga! 🎓✨
+                </p>
+                <div class="mt-4 pt-4 border-t border-indigo-100/80 flex items-center justify-center gap-2 text-sm font-semibold text-slate-500">
+                    <span>Salam hangat & dukungan penuh,</span>
+                    <span id="display-sender" class="text-indigo-700 font-bold">Teman & Keluarga</span>
+                </div>
+            </div>
+
+            <!-- Ikon Apresiasi Interaktif -->
+            <div class="pt-1 pb-4">
+                <div class="inline-block bg-amber-50/90 border border-amber-200/80 rounded-2xl px-5 py-2.5 mb-5 shadow-sm">
+                    <p id="cheer-instruction" class="text-sm sm:text-base font-semibold text-amber-900 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                        <span>Klik medali kelulusan di bawah untuk mengirim apresiasi!</span>
+                    </p>
+                </div>
+
+                <div class="flex justify-center">
+                    <button type="button" onclick="sendAcademicCheer()" aria-label="Kirim Apresiasi Sempro" class="group relative flex flex-col items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-indigo-600 via-violet-600 to-amber-400 text-white shadow-xl shadow-indigo-500/25 hover:scale-105 active:scale-95 transition-all cursor-pointer animate-pulse-soft">
+                        <i class="fa-solid fa-graduation-cap text-3xl sm:text-4xl mb-1 group-hover:rotate-6 transition-transform"></i>
+                        <span class="text-xs sm:text-sm font-bold tracking-wide">GO SKRIPSI!</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tombol Pemicu Konfeti -->
+            <div class="mt-4">
+                <button onclick="fireConfettiBurst()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-indigo-50 text-indigo-700 font-bold text-sm sm:text-base shadow-md border border-indigo-200 transition-all hover:shadow-lg active:scale-95">
+                    <span>🎓 Rayakan Dengan Konfeti!</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Sederhana -->
+    <footer class="relative z-10 text-center pb-8 px-4 text-slate-500 text-xs sm:text-sm">
+        <p>Semangat terus berproses menuju gelar sarjana, Mbak Dwi ✨</p>
+    </footer>
+
+    <!-- Modal Kustomisasi Nama & Pesan -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-indigo-100 transform transition-all">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="font-serif text-2xl font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i>
+                    <span>Kustomisasi Kartu Ucapan</span>
+                </h3>
+                <button onclick="closeEditModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="custom-form" onsubmit="saveCustomizations(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="input-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Nama Penerima
+                        </label>
+                        <input type="text" id="input-name" required placeholder="Contoh: Mbak Dwi!"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-800 text-sm transition-all">
+                    </div>
+                    <div>
+                        <label for="input-badge" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Label Singkat
+                        </label>
+                        <input type="text" id="input-badge" required placeholder="Sempro • Sukses"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-800 text-sm transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="input-message" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Pesan Ucapan Sempro
+                    </label>
+                    <textarea id="input-message" rows="4" required placeholder="Tuliskan ucapan dan doa terbaik untuk Mbak Dwi..."
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-800 text-sm transition-all resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label for="input-sender" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Dari (Nama Pengirim)
+                    </label>
+                    <input type="text" id="input-sender" required placeholder="Contoh: Teman & Keluarga"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-800 text-sm transition-all">
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeEditModal()" class="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/25 transition-all active:scale-95">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900/90 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-white/10">
+            <span id="toast-icon" class="text-amber-400 text-base">🎓</span>
+            <span id="toast-message">Ucapan berhasil diperbarui!</span>
+        </div>
+    </div>
+
+    <!-- Script Interaktivitas, Audio API, Konfeti, dan Balon -->
+    <script>
+        // ==========================================
+        // 1. EFEK KONFETI SAAT HALAMAN DIMUAT & KLIK
+        // ==========================================
+        function fireConfettiBurst() {
+            if (typeof confetti === 'undefined') return;
+
+            const colors = ['#4f46e5', '#7c3aed', '#fbbf24', '#ec4899', '#0ea5e9'];
+
+            confetti({
+                particleCount: 65,
+                angle: 60,
+                spread: 60,
+                origin: { x: 0, y: 0.7 },
+                colors: colors
+            });
+            confetti({
+                particleCount: 65,
+                angle: 120,
+                spread: 60,
+                origin: { x: 1, y: 0.7 },
+                colors: colors
+            });
+        }
+
+        let cheerCount = 0;
+        function sendAcademicCheer() {
+            cheerCount += 1;
+            fireConfettiBurst();
+
+            const instruction = document.getElementById('cheer-instruction');
+            if (instruction) {
+                instruction.innerHTML = `<i class="fa-solid fa-award text-amber-500"></i><span>Apresiasi terkirim (${cheerCount}x)! Semoga sidang skripsi & wisuda Mbak Dwi lancar!</span>`;
+            }
+            showToast('🎓', `Semangat terus Mbak Dwi! (${cheerCount}x apresiasi terkirim)`);
+        }
+
+        // ==========================================
+        // 2. BALON MELAYANG DI LATAR BELAKANG
+        // ==========================================
+        function createBalloons() {
+            const wrapper = document.getElementById('balloons-wrapper');
+            if (!wrapper) return;
+
+            const balloonColors = [
+                { body: '#818cf8', highlight: '#e0e7ff' },
+                { body: '#fbbf24', highlight: '#fef3c7' },
+                { body: '#a78bfa', highlight: '#ede9fe' },
+                { body: '#f472b6', highlight: '#fce7f3' },
+                { body: '#38bdf8', highlight: '#e0f2fe' }
+            ];
+
+            const totalBalloons = 14;
+            for (let i = 0; i < totalBalloons; i++) {
+                const color = balloonColors[i % balloonColors.length];
+                const leftPos = Math.floor(Math.random() * 94) + 2;
+                const duration = Math.floor(Math.random() * 12) + 14;
+                const delay = Math.floor(Math.random() * 15);
+                const scale = (Math.random() * 0.4 + 0.75).toFixed(2);
+
+                const balloonEl = document.createElement('div');
+                balloonEl.className = 'balloon-container';
+                balloonEl.style.left = `${leftPos}%`;
+                balloonEl.style.animationDuration = `${duration}s`;
+                balloonEl.style.animationDelay = `-${delay}s`;
+                balloonEl.style.transform = `scale(${scale})`;
+
+                balloonEl.innerHTML = `
+                    <svg width="64" height="96" viewBox="0 0 64 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M32 64C32 74 26 82 32 94" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                        <ellipse cx="32" cy="30" rx="24" ry="29" fill="${color.body}"/>
+                        <polygon points="32,58 27,63 37,63" fill="${color.body}"/>
+                        <ellipse cx="23" cy="20" rx="5" ry="9" transform="rotate(-22 23 20)" fill="${color.highlight}" fill-opacity="0.65"/>
+                    </svg>
+                `;
+
+                wrapper.appendChild(balloonEl);
+            }
+        }
+
+        // ==========================================
+        // 3. MUSIK LATAR MELODI (WEB AUDIO API)
+        // ==========================================
+        let audioCtx = null;
+        let isPlayingMusic = false;
+        let musicTimeoutId = null;
+
+        const celebratoryMelody = [
+            { f: 392.00, d: 0.28 }, { f: 392.00, d: 0.28 }, { f: 440.00, d: 0.45 },
+            { f: 392.00, d: 0.45 }, { f: 523.25, d: 0.45 }, { f: 493.88, d: 0.85 },
+            { f: 392.00, d: 0.28 }, { f: 392.00, d: 0.28 }, { f: 440.00, d: 0.45 },
+            { f: 392.00, d: 0.45 }, { f: 587.33, d: 0.45 }, { f: 523.25, d: 0.9 }
+        ];
+
+        function playMelodyLoop(noteIndex = 0) {
+            if (!isPlayingMusic || !audioCtx) return;
+
+            const note = celebratoryMelody[noteIndex % celebratoryMelody.length];
+            const now = audioCtx.currentTime;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(note.f, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.085, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + note.d * 0.92);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + note.d);
+
+            const pauseAfter = noteIndex % celebratoryMelody.length === celebratoryMelody.length - 1 ? 1100 : 60;
+            musicTimeoutId = setTimeout(() => {
+                playMelodyLoop(noteIndex + 1);
+            }, note.d * 1000 + pauseAfter);
+        }
+
+        function toggleMusic() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const icon = document.getElementById('music-icon');
+            const text = document.getElementById('music-text');
+
+            if (!isPlayingMusic) {
+                if (!audioCtx && AudioCtx) {
+                    audioCtx = new AudioCtx();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                isPlayingMusic = true;
+                if (icon) icon.className = 'fa-solid fa-volume-high';
+                if (text) text.textContent = 'Hentikan Musik';
+                playMelodyLoop(0);
+                showToast('🎵', 'Musik perayaan diputar!');
+            } else {
+                isPlayingMusic = false;
+                clearTimeout(musicTimeoutId);
+                if (icon) icon.className = 'fa-solid fa-volume-xmark';
+                if (text) text.textContent = 'Putar Musik';
+                showToast('🔇', 'Musik dihentikan.');
+            }
+        }
+
+        // ==========================================
+        // 4. MODAL KUSTOMISASI NAMA & PESAN
+        // ==========================================
+        function openEditModal() {
+            const modal = document.getElementById('edit-modal');
+            document.getElementById('input-name').value = document.getElementById('display-name').textContent.trim();
+            document.getElementById('input-badge').value = document.getElementById('display-badge').textContent.trim();
+            document.getElementById('input-message').value = document.getElementById('display-message').textContent.trim().replace(/\n\s*\n/g, '\n\n');
+            document.getElementById('input-sender').value = document.getElementById('display-sender').textContent.trim();
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveCustomizations(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('input-name').value.trim();
+            const badge = document.getElementById('input-badge').value.trim();
+            const message = document.getElementById('input-message').value.trim();
+            const sender = document.getElementById('input-sender').value.trim();
+
+            if (name) document.getElementById('display-name').textContent = name;
+            if (badge) document.getElementById('display-badge').textContent = badge;
+            if (message) document.getElementById('display-message').textContent = message;
+            if (sender) document.getElementById('display-sender').textContent = sender;
+
+            closeEditModal();
+            fireConfettiBurst();
+            showToast('✨', 'Kartu ucapan Sempro berhasil diperbarui!');
+        }
+
+        // ==========================================
+        // 5. NOTIFIKASI TOAST
+        // ==========================================
+        let toastTimeout = null;
+        function showToast(iconText, messageText) {
+            const toast = document.getElementById('toast-notification');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+
+            if (!toast || !icon || !msg) return;
+
+            icon.textContent = iconText;
+            msg.textContent = messageText;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        document.getElementById('edit-modal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeEditModal();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            createBalloons();
+            setTimeout(fireConfettiBurst, 400);
+        });
+    </script>
+</body>
+</html>
